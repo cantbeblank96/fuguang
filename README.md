@@ -28,7 +28,13 @@
 
 照片在设备上处理。导入后保存长边不超过 1600 像素的 JPEG 副本，删除相册内照片只会移除该副本及其缓存。跟随画面不会保存，不向模型下载站点发送照片或摄像头画面。
 
-首次需要 AI 补全时才下载 [MI-GAN v2](https://huggingface.co/andraniksargsyan/migan)，约 28.1 MB。下载期间可继续查看轻量画面。通过长度和 SHA-256 校验后可离线复用，下载失败可重试。
+首次需要 AI 补全时才下载 MI-GAN v2，约 28.1 MB。当前主分支优先从 [GitHub Releases](https://github.com/cantbeblank96/fuguang/releases/tag/migan-v2) 获取，网络中断或文件校验失败时自动改从 [Hugging Face 上游](https://huggingface.co/andraniksargsyan/migan) 重新下载。下载期间可继续查看轻量画面，两处均失败时可手动重试。已缓存的模型可离线复用。
+
+两个来源使用同一份[模型文件](https://github.com/cantbeblank96/fuguang/releases/download/migan-v2/migan_pipeline_v2.onnx)。应用在使用前会核对长度和 SHA-256。需要自托管时，可在 `flutter run` 或 `flutter build apk` 时添加 `--dart-define=FUGUANG_MODEL_URL=https://example.org/migan_pipeline_v2.onnx` 并替换网址。指定自托管地址后仅访问该来源，校验规则保持不变。
+
+```text
+SHA-256  6f1f3530a1a2324b19752018ce756088b07973cda8d7d890034ace5c8a48c40b
+```
 
 ## 从源码运行
 

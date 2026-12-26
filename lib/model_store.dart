@@ -5,16 +5,19 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'windows_proxy.dart';
 
-const _url = String.fromEnvironment(
-  'FUGUANG_MODEL_URL',
-  defaultValue:
-      'https://huggingface.co/andraniksargsyan/migan/resolve/406830d0fa60666da0071c342ad2fbc8f30c5c64/migan_pipeline_v2.onnx',
-);
+const _override = String.fromEnvironment('FUGUANG_MODEL_URL');
+// A custom build may require all downloads to stay on its own server.
+const _sources = _override != ''
+    ? [_override]
+    : [
+        'https://github.com/cantbeblank96/fuguang/releases/download/migan-v2/migan_pipeline_v2.onnx',
+        'https://huggingface.co/andraniksargsyan/migan/resolve/406830d0fa60666da0071c342ad2fbc8f30c5c64/migan_pipeline_v2.onnx',
+      ];
 const _hash =
     '6f1f3530a1a2324b19752018ce756088b07973cda8d7d890034ace5c8a48c40b';
 const _size = 28079181;
 
-Stream<List<int>> _fetchModel() async* {
+Stream<List<int>> _fetchModel(String source) async* {
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 15);
   try {
     if (Platform.isWindows) {
@@ -26,7 +29,7 @@ Stream<List<int>> _fetchModel() async* {
         };
       }
     }
-    var url = Uri.parse(_url);
+    var url = Uri.parse(source);
     for (int i = 0; i <= 5; i++) {
       if (url.scheme != 'https' ||
           url.host.isEmpty ||
@@ -81,7 +84,7 @@ class ModelStore {
     this.digest = _hash,
   });
   final Directory directory;
-  final Stream<List<int>> Function() fetch;
+  final Stream<List<int>> Function(String source) fetch;
   final int length;
   final String digest;
   File get file => File('${directory.path}/migan-v2.onnx');
@@ -89,15 +92,31 @@ class ModelStore {
     final ready = await _verified(file.path, length, digest);
     if (ready != null) return ready;
     await directory.create(recursive: true);
-    // An interrupted download never replaces a usable model. Generation
-    // jobs are serialized by the caller. Reuse the partial file after a crash.
+    for (final source in _sources) {
+      try {
+        return await _download(source, progress);
+      } on FileSystemException {
+        // Switching hosts cannot fix a local storage problem.
+        rethrow;
+      } on Exception {
+        if (source == _sources.last) rethrow;
+      }
+    }
+    throw StateError('No model source configured');
+  }
+
+  Future<Uint8List> _download(
+    String source,
+    void Function(double)? progress,
+  ) async {
+    // Each attempt starts with an empty file. Never combine two responses.
     final tmp = File('${file.path}.part');
     try {
       progress?.call(0);
       final output = await tmp.open(mode: FileMode.write);
       int count = 0;
       try {
-        await for (final chunk in fetch()) {
+        await for (final chunk in fetch(source)) {
           count += chunk.length;
           if (count > length) throw const FormatException('Model too large');
           await output.writeFrom(chunk);

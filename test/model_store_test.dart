@@ -14,7 +14,7 @@ void main() {
   });
   ModelStore make(Stream<List<int>> Function() fetch) => ModelStore(
     sandbox,
-    fetch: fetch,
+    fetch: (_) => fetch(),
     length: model.length,
     digest: sha256.convert(model).toString(),
   );
@@ -56,5 +56,37 @@ void main() {
     await expectLater(store.load(), throwsA(isA<SocketException>()));
     expect(sandbox.listSync(), isEmpty);
     expect(await make(() => Stream.value(model)).load(), model);
+  });
+  test('GitHub 中断或校验失败则从上游重下，成功后离线复用', () async {
+    for (final interrupted in [true, false]) {
+      final requests = <Uri>[];
+      final store = ModelStore(
+        sandbox,
+        fetch: (url) async* {
+          final uri = Uri.parse(url);
+          requests.add(uri);
+          if (uri.host == 'github.com') {
+            if (interrupted) {
+              yield [1, 2];
+              throw const SocketException('connection closed');
+            }
+            yield [1, 2, 3, 4, 5];
+            return;
+          }
+          yield model;
+        },
+        length: model.length,
+        digest: sha256.convert(model).toString(),
+      );
+      expect(await store.load(), model);
+      expect(await store.load(), model);
+      expect(requests.map((u) => u.host), ['github.com', 'huggingface.co']);
+      expect(
+        requests.first.path,
+        '/cantbeblank96/fuguang/releases/download/migan-v2/migan_pipeline_v2.onnx',
+      );
+      expect(sandbox.listSync().length, 1);
+      await store.file.delete();
+    }
   });
 }
