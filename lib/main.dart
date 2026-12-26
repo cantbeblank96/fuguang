@@ -6,7 +6,7 @@ import 'settings.dart';
 
 import 'album.dart';
 import 'desktop_vision.dart';
-import 'scene.dart';
+import 'illustrations.dart';
 import 'viewer.dart';
 
 const ink = Color(0xff143d3b);
@@ -118,7 +118,7 @@ class _AlbumScreenState extends State<AlbumScreen> {
         photos.insert(0, photo);
         busy = null;
       });
-      await _open(photo);
+      await _open(photo: photo);
     } catch (e) {
       _message('处理失败，请检查存储空间或尝试另一张照片。');
     } finally {
@@ -126,10 +126,15 @@ class _AlbumScreenState extends State<AlbumScreen> {
     }
   }
 
-  Future<void> _open([Photo? photo]) async {
-    final remove = await Navigator.of(
-      context,
-    ).push<bool>(MaterialPageRoute(builder: (_) => Viewer(photo: photo)));
+  Future<void> _open({
+    Photo? photo,
+    AlbumSample sample = AlbumSample.lake,
+  }) async {
+    final remove = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => Viewer(photo: photo, sample: sample),
+      ),
+    );
     if (remove == true && photo != null) {
       try {
         await photo.dir.delete(recursive: true);
@@ -184,7 +189,7 @@ class _AlbumScreenState extends State<AlbumScreen> {
                               builder: (context) => AlertDialog(
                                 title: const Text('让照片跟着你动'),
                                 content: const Text(
-                                  '拍照或从相册选择，人像会自动分层，其他照片会模拟远近景深。\n\n打开照片，拖动预览，或点「开启跟随」后正对摄像头，保持设备不动，缓慢左右移动头部。可点准星重新居中。点右上角「观察窗」查看人脸框和视点，窗口可以并列显示、悬浮或收起。收起不会关闭跟随。\n\n处理在本机完成。跟随画面不会保存，退出预览或最小化窗口即关闭相机。',
+                                  '点「湖上日落」或「蒙娜丽莎」可直接体验视差。也可以拍照或从相册选择，人像会自动分层，其他照片会模拟远近景深。\n\n打开照片，拖动预览，或点「开启跟随」后正对摄像头，保持设备不动，缓慢左右移动头部。可点准星重新居中。点右上角「观察窗」查看人脸框和视点，窗口可以并列显示、悬浮或收起。收起不会关闭跟随。\n\n处理在本机完成。跟随画面不会保存，退出预览或最小化窗口即关闭相机。',
                                 ),
                                 actions: [
                                   TextButton(
@@ -206,103 +211,35 @@ class _AlbumScreenState extends State<AlbumScreen> {
                   SliverPadding(
                     padding: const EdgeInsets.symmetric(horizontal: 22),
                     sliver: SliverToBoxAdapter(
-                      child: GestureDetector(
-                        onTap: () => _open(),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(26),
-                          child: AspectRatio(
-                            aspectRatio: Platform.isWindows ? 1.85 : 1.15,
-                            child: Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                RepaintBoundary(
-                                  child: CustomPaint(painter: Lake()),
-                                ),
-                                const DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      begin: Alignment.center,
-                                      end: Alignment.bottomCenter,
-                                      colors: [
-                                        Colors.transparent,
-                                        Color(0xdd092e36),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                const Positioned(
-                                  left: 18,
-                                  top: 18,
-                                  child: DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      color: Color(0xcdfffbf0),
-                                      borderRadius: BorderRadius.all(
-                                        Radius.circular(24),
-                                      ),
-                                    ),
-                                    child: Padding(
-                                      padding: EdgeInsets.symmetric(
-                                        vertical: 6,
-                                        horizontal: 12,
-                                      ),
-                                      child: Text(
-                                        '视差示例',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600,
-                                          color: ink,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const Positioned(
-                                  left: 21,
-                                  right: 20,
-                                  bottom: 20,
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              '湖上日落',
-                                              style: TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 25,
-                                                fontWeight: FontWeight.w600,
-                                                letterSpacing: 2,
-                                              ),
-                                            ),
-                                            SizedBox(height: 4),
-                                            Text(
-                                              '点击体验立体视差',
-                                              style: TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 13,
-                                                letterSpacing: 1,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      CircleAvatar(
-                                        backgroundColor: paper,
-                                        foregroundColor: ink,
-                                        radius: 22,
-                                        child: Icon(
-                                          Icons.arrow_outward_rounded,
-                                        ),
-                                      ),
-                                    ],
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.only(bottom: 12),
+                            child: Text(
+                              '视差示例',
+                              style: TextStyle(
+                                fontSize: 19,
+                                fontWeight: FontWeight.bold,
+                                color: ink,
+                              ),
+                            ),
+                          ),
+                          Row(
+                            children: [
+                              for (final sample in AlbumSample.values) ...[
+                                if (sample != AlbumSample.values.first)
+                                  const SizedBox(width: 12),
+                                Expanded(
+                                  child: _SampleCard(
+                                    sample: sample,
+                                    open: () => _open(sample: sample),
                                   ),
                                 ),
                               ],
-                            ),
+                            ],
                           ),
-                        ),
+                        ],
                       ),
                     ),
                   ),
@@ -397,7 +334,7 @@ class _AlbumScreenState extends State<AlbumScreen> {
                       itemBuilder: (context, index) {
                         final photo = photos[index];
                         return GestureDetector(
-                          onTap: () => _open(photo),
+                          onTap: () => _open(photo: photo),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(18),
                             child: Stack(
@@ -466,4 +403,90 @@ class _AlbumScreenState extends State<AlbumScreen> {
       ),
     ),
   );
+}
+
+class _SampleCard extends StatelessWidget {
+  const _SampleCard({required this.sample, required this.open});
+  final AlbumSample sample;
+  final VoidCallback open;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      child: AspectRatio(
+        aspectRatio: .8,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              RepaintBoundary(child: SampleArt(sample)),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment(0, .28),
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.transparent,
+                      Color(0x9908262d),
+                      Color(0xee08262d),
+                    ],
+                    stops: [0, .60, 1],
+                  ),
+                ),
+              ),
+              Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  onTap: open,
+                  child: LayoutBuilder(
+                    builder: (context, box) {
+                      final compact = box.maxWidth < 200;
+                      final margin = compact ? 12.0 : 18.0;
+                      return Padding(
+                        padding: EdgeInsets.all(margin),
+                        child: Align(
+                          alignment: Alignment.bottomLeft,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: FittedBox(
+                                  alignment: Alignment.centerLeft,
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    sample.title,
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: compact ? 18 : 23,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: 1,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              CircleAvatar(
+                                backgroundColor: const Color(0xeafffbf0),
+                                foregroundColor: ink,
+                                radius: compact ? 14 : 18,
+                                child: Icon(
+                                  Icons.arrow_outward_rounded,
+                                  size: compact ? 17 : 21,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

@@ -5,6 +5,7 @@ import 'package:fuguang/portrait.dart';
 import 'package:fuguang/tracker.dart';
 import 'package:fuguang/viewer.dart';
 import 'package:fuguang/scene.dart';
+import 'package:fuguang/illustrations.dart';
 import 'package:fuguang/monitor.dart';
 import 'package:image/image.dart' as img;
 
@@ -68,6 +69,43 @@ void main() {
     await touch.up();
     await tester.pumpAndSettle();
     expect(painter.view!.value, Offset.zero);
+  });
+  testWidgets('蒙娜丽莎可以在窄屏和桌面打开，前景随视点移动并自动回中', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 680);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      const MaterialApp(home: Viewer(sample: AlbumSample.monaLisa)),
+    );
+    expect(find.text('蒙娜丽莎'), findsOneWidget);
+    expect(find.byTooltip('删除'), findsNothing);
+    expect(find.text('开启跟随'), findsOneWidget);
+    final surface = find.byWidgetPredicate(
+      (w) => w is CustomPaint && w.painter is TuscanValley,
+    );
+    final foreground = find.descendant(
+      of: find.byType(SampleArt),
+      matching: find.byType(FractionalTranslation),
+    );
+    Offset position() =>
+        tester.widget<FractionalTranslation>(foreground).translation;
+    final center = position();
+    final finger = await tester.startGesture(tester.getCenter(surface));
+    await finger.moveBy(const Offset(88, 42));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 64));
+    expect(position().dx, lessThan(center.dx));
+    expect(position().dy, lessThan(center.dy));
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(position(), center);
+    tester.view.physicalSize = const Size(960, 720);
+    await tester.pump();
+    await tester.tap(find.text('观察窗'));
+    await tester.pumpAndSettle();
+    expect(find.text('跟随观察窗'), findsOneWidget);
+    expect(surface, findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
   testWidgets('电脑鼠标悬停可以左右观察，离开画面后回中', (tester) async {
     tester.view.physicalSize = const Size(960, 720);

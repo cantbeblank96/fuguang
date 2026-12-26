@@ -89,3 +89,7 @@ photo.jpg
 mask.png
 portrait-v*.png
 migan-v*.jpg
+
+# Keep the approved launcher artwork and leave concept boards local.
+/design/icon-options/*
+!/design/icon-options/A2-sunset-coral.png

@@ -19,6 +19,7 @@ try {
     }
     foreach ($file in @('fuguang.exe','onnxruntime.dll','data\app.so',
         'data\flutter_assets\shaders\parallax.frag','data\flutter_assets\assets\models\MI-GAN-LICENSE',
+        'data\flutter_assets\assets\samples\mona_lisa.webp',
         'vision\python.exe','vision\face.task','vision\selfie.tflite')) {
         if (!(Get-Item -LiteralPath "$release\$file").Length) { throw "Empty file: $file" }
     }

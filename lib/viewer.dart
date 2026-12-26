@@ -7,12 +7,14 @@ import 'settings.dart';
 import 'album.dart';
 import 'inpaint.dart';
 import 'scene.dart';
+import 'illustrations.dart';
 import 'monitor.dart';
 import 'tracker.dart';
 
 class Viewer extends StatefulWidget {
-  const Viewer({super.key, this.photo});
+  const Viewer({super.key, this.photo, this.sample = AlbumSample.lake});
   final Photo? photo;
+  final AlbumSample sample;
   @override
   State<Viewer> createState() => _ViewerState();
 }
@@ -27,7 +29,7 @@ class _ViewerState extends State<Viewer>
   double get _targetScale => tracker.active && FollowSettings.current.zoom != 0
       ? 1 + (tracker.view.zoom - 1) * strength
       : 1;
-  final _lake = LakeCache();
+  final _landscape = LandscapeCache();
   Duration? _previous;
   late final Tracker tracker;
   late final Ticker ticker;
@@ -144,7 +146,7 @@ class _ViewerState extends State<Viewer>
     view.dispose();
     zoom.dispose();
     layers?.dispose();
-    _lake.dispose();
+    _landscape.dispose();
     super.dispose();
   }
 
@@ -213,11 +215,13 @@ class _ViewerState extends State<Viewer>
                   builder: (context, scale, child) =>
                       Transform.scale(scale: scale, child: child),
                   child: RepaintBoundary(
-                    child: CustomPaint(
-                      painter: layers == null
-                          ? Lake(view, _lake)
-                          : PhotoPainter(layers!, view),
-                    ),
+                    child: layers == null
+                        ? SampleArt(
+                            widget.sample,
+                            view: view,
+                            cache: _landscape,
+                          )
+                        : CustomPaint(painter: PhotoPainter(layers!, view)),
                   ),
                 ),
               ),
@@ -239,7 +243,7 @@ class _ViewerState extends State<Viewer>
         centerTitle: true,
         title: Text(
           photo == null
-              ? '湖上日落'
+              ? widget.sample.title
               : photo.portrait
               ? '人像分层'
               : '场景景深',
