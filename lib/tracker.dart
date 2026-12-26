@@ -245,6 +245,7 @@ class Tracker extends ValueNotifier<Tracking> {
   final _gate = FrameGate();
   (CameraImage, int)? _pending;
   int _errors = 0;
+  bool frameFailed = false;
   DesktopVision? _desktop;
   CameraController? _camera;
   FaceDetector? _detector;
@@ -261,6 +262,10 @@ class Tracker extends ValueNotifier<Tracking> {
 
   void switchOn(bool enabled) {
     final token = ++_generation;
+    if (enabled) {
+      _errors = 0;
+      frameFailed = false;
+    }
     center();
     value = enabled ? Tracking.starting : Tracking.off;
     _queue = _queue.then((_) async {
@@ -425,8 +430,11 @@ class Tracker extends ValueNotifier<Tracking> {
         );
       }
       _errors = 0;
-    } catch (e) {
-      if (token == _generation && ++_errors >= 4) _fail();
+    } catch (_) {
+      if (token == _generation && ++_errors >= 4) {
+        frameFailed = true;
+        _fail();
+      }
     }
   }
 

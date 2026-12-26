@@ -323,7 +323,10 @@ class _ViewerState extends State<Viewer>
                         ? '已跟随 · 左右移动看视差，靠近或后退调远近'
                         : '已跟随 · 左右移动看视差，拖动切回手动',
                   Tracking.eyesClosed => '双眼闭合，暂停跟随',
-                  Tracking.unavailable => '跟随不可用，请检查相机权限或拖动画面',
+                  Tracking.unavailable =>
+                    tracker.frameFailed
+                        ? '人脸检测失败，请重试或拖动画面'
+                        : '跟随不可用，请检查相机权限或拖动画面',
                 };
                 return ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 620),

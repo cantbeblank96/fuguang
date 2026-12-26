@@ -78,7 +78,7 @@ python3 ios/prepare_mlkit.py
 open ios/Runner.xcworkspace
 ```
 
-当前已在 Windows 验证视觉组件并完成 Android 分架构构建。Android 真机表现和 iOS 构建仍待验证。
+已在 Windows 验证视觉组件。荣耀 NEW-AN90（Android 12，arm64）上的 Release 包已实测两张内置示例、拖动视差、自动回中和观察窗切换。前置摄像头跟随已验证自动校准、闭眼暂停、恢复跟随和距离缩放。iOS 构建和真机测试尚未完成。
 
 ## 测试与性能
 
