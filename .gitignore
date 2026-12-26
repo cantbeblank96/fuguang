@@ -1,0 +1,91 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Widget Preview related
+.widget_preview/
+
+# Local configuration, credentials and signing material
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.mobileprovision
+*.p8
+key.properties
+local.properties
+google-services.json
+GoogleService-Info.plist
+
+# Build products, virtual environments and distribution archives
+__pycache__/
+.venv/
+.pytest_cache/
+/dist/
+*.apk
+*.aab
+*.ipa
+*.msix
+*.zip
+*.7z
+*.part
+
+# Model weights and SDK resources are fetched separately.
+*.onnx
+*.tflite
+*.task
+/ios/mlkit_bundles/
+
+# Photos, generated layers and local performance captures
+/album/
+/captures/
+/screenshots/
+/private/
+photo.jpg
+mask.png
+portrait-v*.png
+migan-v*.jpg
